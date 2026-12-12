@@ -5,10 +5,10 @@ import AnimateHeight, { Height } from "../src/index";
 import AutoHeight from "./auto-height";
 
 type DemoContentProps = {
-  index: number;
+  name: string;
 };
 
-const DemoContent = ({ index }: DemoContentProps) => {
+const DemoContent = ({ name }: DemoContentProps) => {
   return (
     <div className="demo-content">
       <p>
@@ -22,10 +22,9 @@ const DemoContent = ({ index }: DemoContentProps) => {
         that&mdash;much quicker.
       </p>
       <input
-        className="form-control"
         type="text"
         placeholder="Focus test"
-        onFocus={() => console.log(`Input ${index} focused`)}
+        onFocus={() => console.log(`Input in "${name}" demo focused`)}
       />
       <p>
         From the moment of the first signs of it, a man would be dead in an hour. Some lasted for
@@ -63,19 +62,21 @@ const Example = () => {
 
   return (
     <div>
-      {/* ---------- DEMO 1 ---------- */}
-      <h3 id="demo-1">Starting height = 0</h3>
+      {/* ---------- START CLOSED ---------- */}
+      <h3 id="demo-start-closed">
+        Starting height <code>0</code>
+      </h3>
       <p>
         Current Height: <b>{height1 !== null ? height1 : "null"}</b>
       </p>
-      <p className="">Set height to:</p>
+      <p>Set height to:</p>
       <div className="buttons">
         {options.map((option) => {
           const isActive = height1 === option;
           return (
             <button
               key={option}
-              className={`btn btn-sm ${isActive ? "btn-selected" : ""}`}
+              className={`btn ${isActive ? "btn-selected" : ""}`}
               onClick={() => setHeight1(option)}
             >
               {option}
@@ -83,12 +84,19 @@ const Example = () => {
           );
         })}
       </div>
-      <AnimateHeight height={height1} className="demo demo-1" ref={wrapper} contentRef={content}>
-        <DemoContent index={1} />
+      <AnimateHeight
+        height={height1}
+        className="demo demo-start-closed"
+        ref={wrapper}
+        contentRef={content}
+      >
+        <DemoContent name="start closed" />
       </AnimateHeight>
 
-      {/* ---------- DEMO 2 ---------- */}
-      <h3 id="demo-2">Starting height = auto</h3>
+      {/* ---------- START OPEN ---------- */}
+      <h3 id="demo-start-open">
+        Starting height <code>auto</code>
+      </h3>
       <p>
         For this example, duration is set to 500ms. If you open up the console, you&apos;ll see{" "}
         <code>onHeightAnimationEnd</code> and
@@ -98,14 +106,14 @@ const Example = () => {
       <p>
         Current Height: <b>{height1 !== null ? height2 : "null"}</b>
       </p>
-      <p className="">Set height to:</p>
+      <p>Set height to:</p>
       <div className="buttons">
         {options.map((option) => {
           const isActive = height2 === option;
           return (
             <button
               key={option}
-              className={`btn btn-sm ${isActive ? "btn-selected" : ""}`}
+              className={`btn ${isActive ? "btn-selected" : ""}`}
               onClick={() => setHeight2(option)}
             >
               {option}
@@ -122,14 +130,14 @@ const Example = () => {
         onHeightAnimationStart={(newHeight) => {
           console.log("AnimateHeight - animation started, new height: ", newHeight);
         }}
-        className="demo demo-2"
+        className="demo demo-start-open"
         animateOpacity
       >
-        <DemoContent index={2} />
+        <DemoContent name="start open" />
       </AnimateHeight>
 
-      {/* ---------- DEMO 3 ---------- */}
-      <h3 id="demo-3">Auto height</h3>
+      {/* ---------- AUTO HEIGHT ---------- */}
+      <h3 id="demo-auto-height">Auto height</h3>
       <p>
         If you want <code>AnimateHeight</code> to automatically adapt on content change, you can use{" "}
         <a href="https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver">ResizeObserver</a>
@@ -141,7 +149,7 @@ const Example = () => {
       </p>
       <div className="buttons">
         <button
-          className="btn btn-sm"
+          className="btn"
           onClick={() => {
             setRandomImage(`https://picsum.photos/600/${Math.round(200 + Math.random() * 400)}`);
           }}
@@ -149,7 +157,7 @@ const Example = () => {
           Change image
         </button>
         <button
-          className="btn btn-sm"
+          className="btn"
           onClick={() => {
             setRandomImage("");
           }}
@@ -158,17 +166,17 @@ const Example = () => {
         </button>
       </div>
       <AutoHeight className="demo">
-        <div className="demo-3-content">
+        <div className="demo-auto-height-content">
           {randomImage && (
             <div>
-              <img className="demo-3-image" src={randomImage} alt="" />
+              <img src={randomImage} alt="" />
             </div>
           )}
         </div>
       </AutoHeight>
 
-      {/* ---------- DEMO 4 ---------- */}
-      <h3 id="demo-4">With transition delay</h3>
+      {/* ---------- TRANSITION DELAY ---------- */}
+      <h3 id="demo-delay">With transition delay</h3>
       <p>
         Here you can see <code>delay</code> prop in action. Parent&apos;s div height is set to
         500px.
@@ -184,7 +192,7 @@ const Example = () => {
           return (
             <button
               key={option}
-              className={`btn btn-sm ${delay === option ? "btn-selected" : ""}`}
+              className={`btn ${delay === option ? "btn-selected" : ""}`}
               onClick={() => setDelay(option)}
             >
               {option}
@@ -192,14 +200,14 @@ const Example = () => {
           );
         })}
       </div>
-      <p className="">Set height to:</p>
+      <p>Set height to:</p>
       <div className="buttons">
         {options.map((option) => {
           const isActive = height3 === option;
           return (
             <button
               key={option}
-              className={`btn btn-sm ${isActive ? "btn-selected" : ""}`}
+              className={`btn ${isActive ? "btn-selected" : ""}`}
               onClick={() => setHeight3(option)}
             >
               {option}
@@ -208,24 +216,24 @@ const Example = () => {
         })}
         <br />
         <button
-          className={`btn btn-sm ${height3 === "50%" ? "btn-selected" : ""}`}
+          className={`btn ${height3 === "50%" ? "btn-selected" : ""}`}
           onClick={() => setHeight3("50%")}
         >
           50% of the parent's height
         </button>
         <button
-          className={`btn btn-sm ${height3 === "100%" ? "btn-selected" : ""}`}
+          className={`btn ${height3 === "100%" ? "btn-selected" : ""}`}
           onClick={() => setHeight3("100%")}
         >
           100% of the parent's height
         </button>
       </div>
-      <div className="demo-4-wrapper">
+      <div className="demo-delay-wrapper">
         <AnimateHeight
           height={height3}
           delay={delay}
           duration={500}
-          className="demo demo-4"
+          className="demo demo-delay"
           onHeightAnimationEnd={(newHeight) => {
             console.log("AnimateHeight - animation ended, new height: ", newHeight);
           }}
