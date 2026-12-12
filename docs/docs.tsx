@@ -4,7 +4,11 @@ import { createRoot } from 'react-dom/client';
 import AnimateHeight, { Height } from '../src/index';
 import AutoHeight from './auto-height';
 
-const DemoContent = ({ index }) => {
+type DemoContentProps = {
+  index: number;
+};
+
+const DemoContent = ({ index }: DemoContentProps) => {
   return (
     <div className="demo-content">
       <p>

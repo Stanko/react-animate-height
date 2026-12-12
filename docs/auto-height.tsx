@@ -1,7 +1,13 @@
 import React, { useRef, useState, useEffect } from 'react';
-import AnimateHeight, { Height } from '../src/index';
+import AnimateHeight, { AnimateHeightProps, Height } from '../src/index';
 
-const AutoHeight = ({ children, ...props }) => {
+// These props are set by the component itself
+type AutoHeightProps = Omit<
+  AnimateHeightProps,
+  'height' | 'contentClassName' | 'contentRef' | 'disableDisplayNone'
+>;
+
+const AutoHeight = ({ children, ...props }: AutoHeightProps) => {
   const [height, setHeight] = useState<Height>('auto');
   const contentDiv = useRef<HTMLDivElement | null>(null);
 
