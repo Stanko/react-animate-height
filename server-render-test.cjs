@@ -1,3 +1,4 @@
+const assert = require('node:assert/strict');
 const React = require('react');
 const ReactDOMServer = require('react-dom/server');
 const AnimateHeight = require('./dist/cjs/index.cjs').default;
@@ -20,6 +21,15 @@ const expectedString =
 const reset = '\x1b[0m';
 const red = '\x1b[31m';
 const green = '\x1b[32m';
+
+const renderHeight = (height, props = {}) =>
+  ReactDOMServer.renderToString(
+    React.createElement(AnimateHeight, { height, ...props }, 'Hello World')
+  );
+
+assert.equal(renderHeight('0%'), renderHeight(0));
+assert.equal(renderHeight(-10), renderHeight(0));
+assert.match(renderHeight('0%', { 'aria-hidden': false }), /aria-hidden="false"/);
 
 if (renderedString === expectedString) {
   console.log(green + '\Server render test passed\n' + reset);
