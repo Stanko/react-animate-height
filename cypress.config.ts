@@ -1,8 +1,8 @@
 import { defineConfig } from 'cypress';
 
 export default defineConfig({
+  defaultBrowser: 'chrome',
   video: false,
   screenshotOnRunFailure: false,
-  allowCypressEnv: false,
   e2e: {},
 });
