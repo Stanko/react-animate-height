@@ -1,5 +1,24 @@
 # Changelog
 
+### v3.3.0
+
+12.12.2026.
+
+**Fixed**
+
+- Content is now always hidden when height is zero, including text-only content and children added later.
+- Closing while opening no longer jumps to full height when `style.transition` is passed
+- Fixed `style.overflow` getting overriden on the first render when height was `auto`
+- Animation no longer gets stuck when interrupted by React's `<Activity>`
+- Up and down classes are now correct when animating between `auto` and pixel values
+- Percentage heights now get the "specific" state classes
+- Fixed handling of negative percentage heights
+
+**Added**
+
+- More tests
+
+---
 
 ### v3.2.4
 

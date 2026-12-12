@@ -1,6 +1,6 @@
 {
   "name": "react-animate-height",
-  "version": "3.2.4",
+  "version": "3.3.0",
   "description": "Lightweight React component for animating height using CSS transitions.",
   "main": "./dist/cjs/index.cjs",
   "types": "./dist/esm/index.d.ts",
@@ -27,8 +27,10 @@
     "build": "npm run clean && npm run build:esm && npm run build:cjs && npm run build:docs",
     "start": "esbuild docs/docs.tsx docs/docs.css --bundle --tsconfig=tsconfig-demo.json --servedir=docs --outdir=docs/react-animate-height",
     "build:docs": "esbuild docs/docs.tsx --bundle --tsconfig=tsconfig-demo.json --outdir=docs --minify --sourcemap",
-    "prepublishOnly": "npm run test && npm run build",
-    "test": "node server-render-test.cjs && node test.js",
+    "prepublishOnly": "npm run test",
+    "test": "npm run test:server && npm run test:browser",
+    "test:server": "npm run build && node --test test/server-render.test.js",
+    "test:browser": "node test/run-cypress-tests.js",
     "cypress:run": "cypress run",
     "cypress:open": "cypress open"
   },

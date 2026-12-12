@@ -169,12 +169,20 @@ const Example = () => {
             );
           }}
         >
-          Change content
+          Change image
+        </button>
+        <button
+          className="btn btn-sm"
+          onClick={() => {
+            setRandomImage("");
+          }}
+        >
+          Empty
         </button>
       </div>
       <AutoHeight className="demo">
         <div className="demo-3-content">
-          <img className="demo-3-image" src={randomImage} alt="" />
+          {randomImage && <div><img className="demo-3-image" src={randomImage} alt="" /></div>}
         </div>
       </AutoHeight>
 

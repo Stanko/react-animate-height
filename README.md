@@ -51,8 +51,8 @@ $ npm install --save react-animate-height
 Import and use it in your React app.
 
 ```jsx
-import React, { useState } from 'react';
-import AnimateHeight from 'react-animate-height';
+import React, { useState } from "react";
+import AnimateHeight from "react-animate-height";
 
 const Example = () => {
   const [height, setHeight] = useState(0);
@@ -62,9 +62,9 @@ const Example = () => {
       <button
         aria-expanded={height !== 0}
         aria-controls="example-panel"
-        onClick={() => setHeight(height === 0 ? 'auto' : 0)}
+        onClick={() => setHeight(height === 0 ? "auto" : 0)}
       >
-        {height === 0 ? 'Open' : 'Close'}
+        {height === 0 ? "Open" : "Close"}
       </button>
 
       <AnimateHeight
@@ -163,17 +163,19 @@ const Example = () => {
   Please note that this one will be merged with the default object and cached when component is created,
   so changing it afterwards will have no effect.
 
+  If you animate between a percentage and a fixed pixel height, `animatingUp` and `animatingDown` won't be added, because the two values can't be compared. Animating to or from `0` works.
+
 - **onHeightAnimationStart**: function
 
   Callback which will be called when animation starts.
 
-  This first argument passed to this callback is an object containing `newHeight`, the pixel value of the height at which the animation will end.
+  This first argument passed to this callback is `newHeight`, the pixel or percentage value of the height at which the animation will end.
 
 - **onHeightAnimationEnd**: function
 
   Callback which will be called when animation ends.
 
-  This first argument passed to this callback is an object containing `newHeight`, the pixel value of the height at which the animation ended.
+  This first argument passed to this callback is `newHeight`, the pixel or percentage value of the height at which the animation ended.
 
 - **applyInlineTransitions**: boolean, default: `true`
 
@@ -225,6 +227,8 @@ It is not built in, but you can use `AnimateHeight` and [ResizeObserver](https:/
 
 - [Source code](./docs/auto-height.tsx)
 - [Demo](https://muffinman.io/react-animate-height/#demo-3)
+
+If you are using `ResizeObserver` to animate height, make sure to pass `disableDisplayNone`.
 
 ## Gotchas
 

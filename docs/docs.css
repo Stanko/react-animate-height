@@ -70,7 +70,7 @@ h4 {
   outline: 2px solid #ddd;
 }
 
-.demo-3-content {
+.demo-3-content div {
   padding: 20px;
 }
 
@@ -91,7 +91,7 @@ h4 {
 }
 
 .btn-selected::before {
-  content: '▼';
+  content: "▼";
   color: black;
   position: absolute;
   bottom: 90%;

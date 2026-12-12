@@ -1,239 +1,207 @@
-const ANIMATION_STARTED_TIME = 100;
-const ANIMATION_FINISHED_TIME = 500;
+// Clicks the button and makes sure the animation has started
+const animateTo = (height) => {
+  cy.get(`#test-1-${String(height).replace("%", "percent")}`).click();
+  expectClasses("rah-animating");
+};
 
-describe('React AnimateHeight', function () {
-  Cypress.on('window:before:load', (win) => {
-    cy.spy(win.console, 'warn');
+const waitForAnimationEnd = () => expectClasses("rah-static");
+
+const expectClasses = (...classNames) => {
+  cy.get("#test-1").should(($element) => {
+    classNames.forEach((className) => expect($element).to.have.class(className));
   });
+};
 
-  it('Animates content to correct height and applies accessibility properties', function () {
-    cy.visit('http://localhost:8080');
+const expectCollapsedWithDisplay = (display) => {
+  cy.get("#test-2").should("have.class", "rah-static--height-zero");
+  cy.get("#test-2").children().should("have.css", "display", display);
+};
 
-    cy.window().then((win) => {
-      let element;
-      let nativeElement;
-      let contentElement;
+const toggleDisplayNoneWhileAnimating = () => {
+  cy.get("#test-2").should(($element) => expect($element).to.have.class("rah-animating"));
+  // Native click, because Cypress commands can be slower than the animation
+  cy.window().then((win) => {
+    const element = win.document.querySelector("#test-2");
+    expect(element.classList.contains("rah-animating")).to.equal(true);
+    win.document.querySelector("#test-2-toggle-display-none").click();
+  });
+};
 
-      // Animate to auto
-      function toAuto() {
-        cy.get('#test-1-auto').click();
-
-        cy.wait(ANIMATION_STARTED_TIME).then(() => {
-          contentElement = cy.get('#test-1 > div');
-          contentElement.invoke('css', 'height').then((contentHeight) => {
-            element = cy.get('#test-1');
-            element.should('have.css', 'height', contentHeight);
-          });
-        });
-
-        cy.wait(ANIMATION_FINISHED_TIME).then(() => {
-          contentElement = cy.get('#test-1 > div');
-          contentElement.invoke('css', 'height').then((contentHeight) => {
-            cy.expect(nativeElement.style.height).to.equal('auto');
-            cy.expect(nativeElement.getAttribute('aria-hidden')).to.equal(
-              'false'
-            );
-
-            element = cy.get('#test-1');
-            element.should('have.css', 'height', contentHeight);
-
-            contentElement.should('have.css', 'display', 'block');
-          });
-        });
-      }
-
-      // Animate to zero
-      function toZero() {
-        cy.get('#test-1-0').click();
-
-        cy.wait(ANIMATION_STARTED_TIME).then(() => {
-          element = cy.get('#test-1');
-          element.should('have.css', 'height', '0px');
-        });
-
-        cy.wait(ANIMATION_FINISHED_TIME).then(() => {
-          cy.expect(nativeElement.style.height).to.equal('0px');
-
-          cy.expect(nativeElement.getAttribute('aria-hidden')).to.equal('true');
-
-          element = cy.get('#test-1');
-          element.should('have.css', 'height', '0px');
-
-          contentElement = cy.get('#test-1 > div');
-          contentElement.should('have.css', 'display', 'none');
-        });
-      }
-
-      // Animate to specific
-      function toSpecific() {
-        cy.get('#test-1-100').click();
-
-        cy.wait(ANIMATION_STARTED_TIME).then(() => {
-          element = cy.get('#test-1');
-          element.should('have.css', 'height', '100px');
-        });
-
-        cy.wait(ANIMATION_FINISHED_TIME).then(() => {
-          cy.expect(nativeElement.style.height).to.equal('100px');
-
-          cy.expect(nativeElement.getAttribute('aria-hidden')).to.equal(
-            'false'
-          );
-
-          element = cy.get('#test-1');
-          element.should('have.css', 'height', '100px');
-
-          contentElement = cy.get('#test-1 > div');
-          contentElement.should('have.css', 'display', 'block');
-        });
-      }
-
-      // Animate to percentage height
-      function toPercentage() {
-        cy.get('#test-1-50percent').click();
-
-        cy.wait(ANIMATION_STARTED_TIME).then(() => {
-          element = cy.get('#test-1');
-          element.should('have.css', 'height', '250px');
-        });
-
-        cy.wait(ANIMATION_FINISHED_TIME).then(() => {
-          cy.expect(nativeElement.style.height).to.equal('50%');
-
-          cy.expect(nativeElement.getAttribute('aria-hidden')).to.equal(
-            'false'
-          );
-
-          element = cy.get('#test-1');
-          element.should('have.css', 'height', '250px');
-
-          contentElement = cy.get('#test-1 > div');
-          contentElement.should('have.css', 'display', 'block');
-        });
-      }
-
-      cy.get('#test-1').then((cyElement) => {
-        nativeElement = cyElement[0];
-
-        element = cy.get('#test-1');
-        element.should('have.css', 'height', '0px');
-
-        contentElement = cy.get('#test-1 > div');
-
-        toAuto();
-        toZero();
-        toSpecific();
-        toZero();
-        toPercentage();
-        toZero();
-      });
+describe("React AnimateHeight", () => {
+  beforeEach(() => {
+    cy.visit("http://localhost:8080", {
+      onBeforeLoad: (win) => {
+        // Test page logs a warning every time a callback is executed
+        cy.spy(win.console, "warn").as("warn");
+      },
     });
   });
 
-  it('Applies CSS classes', function () {
-    cy.visit('http://localhost:8080');
+  it("Animates content to correct height and applies accessibility properties", () => {
+    const expectCollapsed = () => {
+      cy.get("#test-1").should(($element) => {
+        expect($element[0].style.height).to.equal("0px");
+        expect($element).to.have.css("height", "0px");
+        expect($element).to.have.attr("aria-hidden", "true");
+        expect($element.children()).to.have.css("display", "none");
+      });
+    };
 
-    cy.window().then((win) => {
-      let element;
+    const expectOpen = (styleHeight, getComputedHeight) => {
+      cy.get("#test-1").should(($element) => {
+        const $content = $element.children();
 
-      // Animate to auto
-      function toAuto() {
-        cy.get('#test-1-auto').click();
+        expect($element[0].style.height).to.equal(styleHeight);
+        expect($element).to.have.css("height", getComputedHeight($content));
+        expect($element).to.have.attr("aria-hidden", "false");
+        expect($content).to.have.css("display", "block");
+      });
+    };
 
-        cy.wait(ANIMATION_STARTED_TIME).then(() => {
-          element = cy.get('#test-1');
+    expectCollapsed();
 
-          element.should('have.class', 'rah-animating');
-        });
+    animateTo("auto");
+    waitForAnimationEnd();
+    expectOpen("auto", ($content) => $content.css("height"));
 
-        cy.wait(ANIMATION_FINISHED_TIME).then(() => {
-          element = cy.get('#test-1');
+    animateTo(0);
+    waitForAnimationEnd();
+    expectCollapsed();
 
-          element.should('have.class', 'rah-static');
-          element.should('have.class', 'rah-static--height-auto');
-        });
-      }
+    animateTo(100);
+    waitForAnimationEnd();
+    expectOpen("100px", () => "100px");
 
-      // Animate to zero
-      function toZero() {
-        cy.get('#test-1-0').click();
+    animateTo(0);
+    waitForAnimationEnd();
+    expectCollapsed();
 
-        cy.wait(ANIMATION_STARTED_TIME).then(() => {
-          element = cy.get('#test-1');
+    // Parent is 500px tall
+    animateTo("50%");
+    waitForAnimationEnd();
+    expectOpen("50%", () => "250px");
 
-          element.should('have.class', 'rah-animating');
-          element.should('have.class', 'rah-animating--up');
-        });
+    animateTo(0);
+    waitForAnimationEnd();
+    expectCollapsed();
+  });
 
-        cy.wait(ANIMATION_FINISHED_TIME).then(() => {
-          element = cy.get('#test-1');
+  it("Applies CSS classes", () => {
+    animateTo("auto");
+    expectClasses("rah-static", "rah-static--height-auto");
 
-          element.should('have.class', 'rah-static');
-        });
-      }
+    animateTo(0);
+    expectClasses("rah-animating", "rah-animating--up");
+    expectClasses("rah-static", "rah-static--height-zero");
 
-      // Animate to specific
-      function toSpecific(from) {
-        cy.get('#test-1-100').click();
+    animateTo(100);
+    expectClasses("rah-animating", "rah-animating--down", "rah-animating--to-height-specific");
+    expectClasses("rah-static", "rah-static--height-specific");
 
-        cy.wait(ANIMATION_STARTED_TIME).then(() => {
-          element = cy.get('#test-1');
+    animateTo("auto");
+    expectClasses("rah-static", "rah-static--height-auto");
 
-          element.should('have.class', 'rah-animating');
-          element.should(
-            'have.class',
-            `rah-animating--${from === 'auto' ? 'up' : 'down'}`
-          );
-          element.should('have.class', 'rah-animating--to-height-specific');
-        });
+    animateTo(100);
+    expectClasses("rah-animating", "rah-animating--up", "rah-animating--to-height-specific");
+    expectClasses("rah-static", "rah-static--height-specific");
 
-        cy.wait(ANIMATION_FINISHED_TIME).then(() => {
-          element = cy.get('#test-1');
+    animateTo("50%");
+    expectClasses("rah-animating", "rah-animating--to-height-specific");
+    cy.get("#test-1").should("not.have.class", "rah-animating--up");
+    cy.get("#test-1").should("not.have.class", "rah-animating--down");
+    expectClasses("rah-static", "rah-static--height-specific");
+  });
 
-          element.should('have.class', 'rah-static');
-          element.should('have.class', 'rah-static--height-specific');
-        });
-      }
+  it("Compares auto with the content height when applying direction classes", () => {
+    animateTo("auto");
+    waitForAnimationEnd();
 
-      toAuto();
-      toZero();
-      toSpecific(0);
-      toZero();
-      toAuto();
-      toSpecific('auto');
+    // Taller than the content
+    animateTo(2000);
+    expectClasses("rah-animating", "rah-animating--down");
+    waitForAnimationEnd();
+
+    animateTo("auto");
+    expectClasses("rah-animating", "rah-animating--up");
+  });
+
+  it("Executes callbacks", () => {
+    cy.get("#test-1-toggle-callbacks").click();
+
+    animateTo("auto");
+    cy.get("@warn").should("have.callCount", 1);
+    waitForAnimationEnd();
+    cy.get("@warn").should("have.callCount", 2);
+
+    animateTo(0);
+    cy.get("@warn").should("have.callCount", 3);
+    waitForAnimationEnd();
+    cy.get("@warn").should("have.callCount", 4);
+  });
+
+  it("Respects overflow passed through styles", () => {
+    cy.get("#test-2").should("have.css", "overflow", "auto");
+  });
+
+  it("Doesn't jump to full height when closed while opening", () => {
+    cy.get("#test-2-0").click();
+    cy.get("#test-2").should("have.class", "rah-static--height-zero");
+
+    cy.window().then(async (win) => {
+      const element = win.document.querySelector("#test-2");
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      win.document.querySelector("#test-2-auto").click();
+      await wait(100);
+      win.document.querySelector("#test-2-0").click();
+      await wait(20);
+
+      expect(element.offsetHeight).to.be.greaterThan(0);
+      expect(element.offsetHeight).to.be.lessThan(element.firstElementChild.offsetHeight);
     });
   });
 
-  it('Executes callbacks', function () {
-    cy.visit('http://localhost:8080');
-    cy.window().then((win) => {
-      // Enable callbacks
-      cy.get('#test-1-toggle-callbacks').click();
+  it("Updates content display when disableDisplayNone is toggled while height is zero", () => {
+    cy.get("#test-2-0").click();
+    expectCollapsedWithDisplay("none");
+    cy.get("#test-2-toggle-display-none").click();
+    expectCollapsedWithDisplay("block");
+    cy.get("#test-2-toggle-display-none").click();
+    expectCollapsedWithDisplay("none");
+  });
 
-      // To auto
-      cy.get('#test-1-auto').click();
+  it("Keeps content displayed when disableDisplayNone is turned on while closing", () => {
+    cy.get("#test-2-0").click();
+    toggleDisplayNoneWhileAnimating();
+    expectCollapsedWithDisplay("block");
+  });
 
-      cy.wait(ANIMATION_STARTED_TIME).then(() => {
-        cy.expect(win.console.warn).to.have.callCount(1);
-      });
+  it("Hides content when disableDisplayNone is turned off while closing", () => {
+    cy.get("#test-2-toggle-display-none").click();
+    cy.get("#test-2-0").click();
+    toggleDisplayNoneWhileAnimating();
+    expectCollapsedWithDisplay("none");
+  });
 
-      cy.wait(ANIMATION_FINISHED_TIME).then(() => {
-        cy.expect(win.console.warn).to.have.callCount(2);
-      });
+  it("Finishes the animation when Activity is hidden and shown again", () => {
+    cy.get("#test-2-0").click();
+    cy.get("#test-2").should("have.class", "rah-static--height-zero");
 
-      // To zero
-      cy.get('#test-1-0').click();
+    cy.window().then(async (win) => {
+      const click = async (id) => {
+        win.document.querySelector(id).click();
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      };
 
-      cy.wait(ANIMATION_STARTED_TIME).then(() => {
-        cy.expect(win.console.warn).to.have.callCount(3);
-      });
+      await click("#test-2-auto");
+      await click("#test-2-toggle-activity");
+      await click("#test-2-toggle-activity");
+    });
 
-      cy.wait(ANIMATION_FINISHED_TIME).then(() => {
-        cy.expect(win.console.warn).to.have.callCount(4);
-
-        // Disable callbacks
-        cy.get('#test-1-toggle-callbacks').click();
-      });
+    cy.get("#test-2").should(($element) => {
+      expect($element).to.have.class("rah-static--height-auto");
+      expect($element[0].style.height).to.equal("auto");
+      expect($element).to.have.css("overflow", "auto");
     });
   });
 });

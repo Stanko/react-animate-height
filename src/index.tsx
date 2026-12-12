@@ -34,20 +34,38 @@ function isPercentage(height: Height) {
   );
 }
 
-function hideContent(element: HTMLDivElement | null, height: Height, disableDisplayNone: boolean) {
-  // Check for element?.style is added cause this would fail in tests (react-test-renderer)
-  // Read more here: https://github.com/Stanko/react-animate-height/issues/17
-  if (height === 0 && !disableDisplayNone && element?.style && element?.children.length > 0) {
-    element.style.display = "none";
+function normalizeHeight(height: Height): Height {
+  if (height === "auto") {
+    return "auto";
   }
+
+  // Convert zero and negative values to 0
+
+  if (typeof height === "number") {
+    return Math.max(height, 0);
+  }
+
+  if (isPercentage(height)) {
+    return parseFloat(height) <= 0 ? 0 : height;
+  }
+
+  // With correctly typed props, method will never get here
+  return height;
 }
 
-function showContent(element: HTMLDivElement | null, height: Height) {
-  // Check for element?.style is added cause this would fail in tests (react-test-renderer)
-  // Read more here: https://github.com/Stanko/react-animate-height/issues/17
-  if (height === 0 && element?.style) {
-    element.style.display = "";
+// Returns the direction or 0 when it is unknown (pixels and percentages can't be compared)
+// "auto" is compared using the content height, and is considered to be taller than any percentage
+function getDirection(from: Height, to: Height, contentHeight: number) {
+  if (from === "auto") {
+    return typeof to === "number" ? to - contentHeight : -1;
   }
+  if (to === "auto") {
+    return typeof from === "number" ? contentHeight - from : 1;
+  }
+  if (from !== 0 && to !== 0 && typeof from !== typeof to) {
+    return 0;
+  }
+  return parseFloat(String(to)) - parseFloat(String(from));
 }
 
 const ANIMATION_STATE_CLASSES: AnimationStateClasses = {
@@ -67,7 +85,7 @@ function getStaticStateClasses(animationStateClasses: AnimationStateClasses, hei
   return [
     animationStateClasses.static,
     height === 0 && animationStateClasses.staticHeightZero,
-    typeof height === "number" && height > 0 ? animationStateClasses.staticHeightSpecific : null,
+    height !== 0 && height !== "auto" && animationStateClasses.staticHeightSpecific,
     height === "auto" && animationStateClasses.staticHeightAuto,
   ]
     .filter((v) => v)
@@ -115,8 +133,6 @@ export interface AnimateHeightProps extends React.HTMLAttributes<HTMLDivElement>
 
 const AnimateHeight = React.forwardRef<HTMLDivElement, AnimateHeightProps>(
   (componentProps, ref) => {
-    // const AnimateHeight = forwardRef((componentProps: AnimateHeightProps, ref) => {
-    // const AnimateHeight: React.FC<AnimateHeightProps> = (componentProps) => {
     const {
       animateOpacity = false,
       animationStateClasses = {},
@@ -128,7 +144,7 @@ const AnimateHeight = React.forwardRef<HTMLDivElement, AnimateHeightProps>(
       disableDisplayNone = false,
       duration: userDuration = 500,
       easing = "ease",
-      height,
+      height: userHeight,
       onHeightAnimationEnd,
       onHeightAnimationStart,
       style,
@@ -141,6 +157,7 @@ const AnimateHeight = React.forwardRef<HTMLDivElement, AnimateHeightProps>(
     });
 
     // ------------------ Initialization
+    const height = normalizeHeight(userHeight);
     const prevHeight = useRef<Height>(height);
     const contentElement = useRef<HTMLDivElement | null>(null);
 
@@ -163,39 +180,21 @@ const AnimateHeight = React.forwardRef<HTMLDivElement, AnimateHeightProps>(
     const delay = prefersReducedMotion.current ? 0 : userDelay;
     const duration = prefersReducedMotion.current ? 0 : userDuration;
 
-    let initHeight: Height = height;
-    let initOverflow: Overflow = "visible";
+    const isFixedHeight = typeof height === "number" || isPercentage(height);
+    const initOverflow: Overflow = isFixedHeight ? "hidden" : undefined;
 
-    if (typeof height === "number") {
-      // Reset negative height to 0
-      initHeight = height < 0 ? 0 : height;
-      initOverflow = "hidden";
-    } else if (isPercentage(initHeight)) {
-      // If value is string "0%" make sure we convert it to number 0
-      initHeight = height === "0%" ? 0 : height;
-      initOverflow = "hidden";
-    }
-
-    const [currentHeight, setCurrentHeight] = useState<Height>(initHeight);
+    const [currentHeight, setCurrentHeight] = useState<Height>(height);
     const [overflow, setOverflow] = useState<Overflow>(initOverflow);
     const [useTransitions, setUseTransitions] = useState<boolean>(false);
     const [animationStateClassNames, setAnimationStateClassNames] = useState<string>(
       getStaticStateClasses(stateClasses.current, height),
     );
 
-    // ------------------ Did mount
-    useEffect(() => {
-      // Hide content if height is 0 (to prevent tabbing into it)
-      hideContent(contentElement.current, currentHeight, disableDisplayNone);
-
-      // This should be explicitly run only on mount
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
     // ------------------ Height update
     useEffect(() => {
       if (height !== prevHeight.current && contentElement.current) {
-        showContent(contentElement.current, prevHeight.current);
+        // Show content before animation starts, it has to be visible to be measured
+        contentElement.current.style.display = "";
 
         // Cache content height
         contentElement.current.style.overflow = "hidden";
@@ -208,18 +207,12 @@ const AnimateHeight = React.forwardRef<HTMLDivElement, AnimateHeightProps>(
         let newHeight: Height;
         let timeoutHeight: Height;
         let timeoutOverflow: Overflow = "hidden";
-        let timeoutUseTransitions: boolean;
 
         const isCurrentHeightAuto = prevHeight.current === "auto";
 
-        if (typeof height === "number") {
-          // Reset negative height to 0
-          newHeight = height < 0 ? 0 : height;
-          timeoutHeight = newHeight;
-        } else if (isPercentage(height)) {
-          // If value is string "0%" make sure we convert it to number 0
-          newHeight = height === "0%" ? 0 : height;
-          timeoutHeight = newHeight;
+        if (isFixedHeight) {
+          newHeight = height;
+          timeoutHeight = height;
         } else {
           // If not, animate to content height
           // and then reset to auto
@@ -237,17 +230,18 @@ const AnimateHeight = React.forwardRef<HTMLDivElement, AnimateHeightProps>(
           newHeight = contentHeight;
         }
 
+        const direction = getDirection(prevHeight.current, height, contentHeight);
+
         // Animation classes
         const newAnimationStateClassNames = [
           stateClasses.current.animating,
-          (prevHeight.current === "auto" || height < prevHeight.current) &&
-          stateClasses.current.animatingUp,
-          (height === "auto" || height > prevHeight.current) && stateClasses.current.animatingDown,
+          direction < 0 && stateClasses.current.animatingUp,
+          direction > 0 && stateClasses.current.animatingDown,
           timeoutHeight === 0 && stateClasses.current.animatingToHeightZero,
           timeoutHeight === "auto" && stateClasses.current.animatingToHeightAuto,
-          typeof timeoutHeight === "number" && timeoutHeight > 0
-            ? stateClasses.current.animatingToHeightSpecific
-            : null,
+          timeoutHeight !== 0 &&
+            timeoutHeight !== "auto" &&
+            stateClasses.current.animatingToHeightSpecific,
         ]
           .filter((v) => v)
           .join(" ");
@@ -263,7 +257,7 @@ const AnimateHeight = React.forwardRef<HTMLDivElement, AnimateHeightProps>(
         // that change should be animated
         setCurrentHeight(newHeight);
         setOverflow("hidden");
-        setUseTransitions(!isCurrentHeightAuto);
+        setUseTransitions(true);
         setAnimationStateClassNames(newAnimationStateClassNames);
 
         // Clear timeouts
@@ -273,13 +267,11 @@ const AnimateHeight = React.forwardRef<HTMLDivElement, AnimateHeightProps>(
         if (isCurrentHeightAuto) {
           // When animating from 'auto' we use a short timeout to start animation
           // after setting fixed height above
-          timeoutUseTransitions = true;
 
           // Short timeout to allow rendering of the initial animation state first
           timeoutID.current = setTimeout(() => {
             setCurrentHeight(timeoutHeight);
             setOverflow(timeoutOverflow);
-            setUseTransitions(timeoutUseTransitions);
 
             // ANIMATION STARTS, run a callback if it exists
             onHeightAnimationStart?.(timeoutHeight);
@@ -289,10 +281,7 @@ const AnimateHeight = React.forwardRef<HTMLDivElement, AnimateHeightProps>(
               setUseTransitions(false);
               setAnimationStateClassNames(timeoutAnimationStateClasses);
 
-              // ANIMATION ENDS
-              // Hide content if height is 0 (to prevent tabbing into it)
-              hideContent(contentElement.current, timeoutHeight, disableDisplayNone);
-              // Run a callback if it exists
+              // ANIMATION ENDS, run a callback if it exists
               onHeightAnimationEnd?.(timeoutHeight);
             }, totalDuration);
           }, 50);
@@ -307,20 +296,20 @@ const AnimateHeight = React.forwardRef<HTMLDivElement, AnimateHeightProps>(
             setUseTransitions(false);
             setAnimationStateClassNames(timeoutAnimationStateClasses);
 
-            // ANIMATION ENDS
-            // If height is auto, don't hide the content
-            // (case when element is empty, therefore height is 0)
-            if (height !== "auto") {
-              // Hide content if height is 0 (to prevent tabbing into it)
-              hideContent(contentElement.current, newHeight, disableDisplayNone); // TODO solve newHeight = 0
-            }
-            // Run a callback if it exists
+            // ANIMATION ENDS, run a callback if it exists
             onHeightAnimationEnd?.(newHeight);
           }, totalDuration);
         }
+      } else {
+        // Effect can re-run without height being changed (when <Activity> is shown again)
+        // Skip to the end of the interrupted animation, on mount state is already correct
+        setCurrentHeight(height);
+        setOverflow(initOverflow);
+        setUseTransitions(false);
+        setAnimationStateClassNames(getStaticStateClasses(stateClasses.current, height));
       }
 
-      prevHeight.current = initHeight;
+      prevHeight.current = height;
 
       return () => {
         clearTimeout(timeoutID.current);
@@ -352,6 +341,12 @@ const AnimateHeight = React.forwardRef<HTMLDivElement, AnimateHeightProps>(
     }
 
     const contentStyle: CSSProperties = {};
+
+    // Hide content if height is 0 (to prevent tabbing into it)
+    // If it is animating, content will be hidden when animation ends
+    if (currentHeight === 0 && !useTransitions && !disableDisplayNone) {
+      contentStyle.display = "none";
+    }
 
     if (animateOpacity) {
       contentStyle.transition = `opacity ${duration}ms ${easing} ${delay}ms`;
