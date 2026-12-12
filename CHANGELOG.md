@@ -6,13 +6,20 @@
 
 **Fixed**
 
-- Content is now always hidden when height is zero, including text-only content and children added later.
+- Text-only content is now hidden when height is zero
 - Closing while opening no longer jumps to full height when `style.transition` is passed
-- Fixed `style.overflow` getting overriden on the first render when height was `auto`
-- Animation no longer gets stuck when interrupted by React's `<Activity>`
-- Up and down classes are now correct when animating between `auto` and pixel values
+- Fixed `style.overflow` getting overridden on the first render when height was `auto`
+- Animation no longer gets stuck when interrupted by React's `<Activity>` and `onHeightAnimationEnd` is still called
+- Up and down classes are now always correct, for any combination of pixels, percentages and `auto`, and when one animation interrupts another
 - Percentage heights now get the "specific" state classes
 - Fixed handling of negative percentage heights
+
+**Changed**
+
+- Simplified the code, all props and classes are the same
+- Closing while opening reacts right away, without a short delay
+- Changing `animationStateClasses` after the component is created now works
+- `contentRef` type is now `RefObject`, because `MutableRefObject` is deprecated
 
 **Added**
 

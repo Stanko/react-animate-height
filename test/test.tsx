@@ -1,4 +1,4 @@
-import React, { Activity, StrictMode, useState } from "react";
+import React, { Activity, StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 
 import AnimateHeight, { Height } from "../src/index";
@@ -92,11 +92,15 @@ const InterruptionsExample = () => {
   const [height, setHeight] = useState<Height>("auto");
   const [disableDisplayNone, setDisableDisplayNone] = useState<boolean>(false);
   const [isVisible, setIsVisible] = useState<boolean>(true);
+  const contentRef = useRef<HTMLDivElement | null>(null);
 
   return (
     <div>
       <button id="test-2-0" onClick={() => setHeight(0)}>
         0
+      </button>
+      <button id="test-2-200" onClick={() => setHeight(200)}>
+        200
       </button>
       <button id="test-2-auto" onClick={() => setHeight("auto")}>
         auto
@@ -114,12 +118,67 @@ const InterruptionsExample = () => {
         <AnimateHeight
           id="test-2"
           height={height}
+          contentRef={contentRef}
           disableDisplayNone={disableDisplayNone}
+          onHeightAnimationEnd={(newHeight) => {
+            console.warn("Test 2 ended", newHeight, contentRef.current?.style.display);
+          }}
           style={{ overflow: "auto", transition: "opacity 1s" }}
         >
           <DemoContent />
         </AnimateHeight>
       </Activity>
+    </div>
+  );
+};
+
+const MeasuredContent = ({ onMeasure }: { onMeasure: (width: number) => void }) => {
+  const ref = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    onMeasure(ref.current?.offsetWidth || 0);
+    // Measure only on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return <div ref={ref}>Content</div>;
+};
+
+const MeasureOnMountExample = () => {
+  // Keeps the last measured value, in strict mode it is measured twice
+  const [width, setWidth] = useState<number>(0);
+
+  return (
+    <div>
+      <div id="test-3-width">{width}</div>
+      <AnimateHeight id="test-3" height={0}>
+        <MeasuredContent onMeasure={setWidth} />
+      </AnimateHeight>
+    </div>
+  );
+};
+
+const ResizeObserverExample = () => {
+  const [height, setHeight] = useState<Height>("auto");
+  const [isEmpty, setIsEmpty] = useState<boolean>(true);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const element = contentRef.current as HTMLDivElement;
+    const resizeObserver = new ResizeObserver(() => setHeight(element.clientHeight));
+    resizeObserver.observe(element);
+
+    return () => resizeObserver.disconnect();
+  }, []);
+
+  return (
+    <div>
+      <button id="test-4-toggle" onClick={() => setIsEmpty(!isEmpty)}>
+        Toggle content
+      </button>
+      <AnimateHeight id="test-4" height={height} contentRef={contentRef}>
+        {isEmpty ? null : <div style={{ height: "40px" }}>Content</div>}
+      </AnimateHeight>
     </div>
   );
 };
@@ -131,5 +190,7 @@ root.render(
   <StrictMode>
     <Example />
     <InterruptionsExample />
+    <MeasureOnMountExample />
+    <ResizeObserverExample />
   </StrictMode>,
 );

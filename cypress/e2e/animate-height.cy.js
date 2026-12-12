@@ -4,6 +4,8 @@ const animateTo = (height) => {
   expectClasses("rah-animating");
 };
 
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 const waitForAnimationEnd = () => expectClasses("rah-static");
 
 const expectClasses = (...classNames) => {
@@ -105,10 +107,9 @@ describe("React AnimateHeight", () => {
     expectClasses("rah-animating", "rah-animating--up", "rah-animating--to-height-specific");
     expectClasses("rah-static", "rah-static--height-specific");
 
+    // Parent is 500px tall, so 50% is 250px
     animateTo("50%");
-    expectClasses("rah-animating", "rah-animating--to-height-specific");
-    cy.get("#test-1").should("not.have.class", "rah-animating--up");
-    cy.get("#test-1").should("not.have.class", "rah-animating--down");
+    expectClasses("rah-animating", "rah-animating--down", "rah-animating--to-height-specific");
     expectClasses("rah-static", "rah-static--height-specific");
   });
 
@@ -139,6 +140,70 @@ describe("React AnimateHeight", () => {
     cy.get("@warn").should("have.callCount", 4);
   });
 
+  it("Hides content before the end callback is executed", () => {
+    cy.get("#test-2-0").click();
+    cy.get("@warn").should("be.calledWith", "Test 2 ended", 0, "none");
+  });
+
+  it("Compares percentages with other heights when applying direction classes", () => {
+    animateTo(2000);
+    waitForAnimationEnd();
+
+    animateTo("50%");
+    expectClasses("rah-animating", "rah-animating--up");
+    waitForAnimationEnd();
+
+    // Content is taller than 50% of the parent
+    animateTo("auto");
+    expectClasses("rah-animating", "rah-animating--down");
+    waitForAnimationEnd();
+
+    animateTo("50%");
+    expectClasses("rah-animating", "rah-animating--up");
+    waitForAnimationEnd();
+
+    animateTo(100);
+    expectClasses("rah-animating", "rah-animating--up");
+  });
+
+  it("Uses visible height for direction classes when animation is interrupted", () => {
+    cy.get("#test-2-0").click();
+    cy.get("#test-2").should("have.class", "rah-static--height-zero");
+
+    cy.window().then(async (win) => {
+      const element = win.document.querySelector("#test-2");
+
+      win.document.querySelector("#test-2-auto").click();
+      await wait(50);
+      expect(element.offsetHeight).to.be.lessThan(200);
+      win.document.querySelector("#test-2-200").click();
+      await wait(20);
+
+      expect(element.classList.contains("rah-animating--down")).to.equal(true);
+      expect(element.classList.contains("rah-animating--up")).to.equal(false);
+    });
+  });
+
+  it("Allows children to measure themselves on mount when collapsed", () => {
+    cy.get("#test-3").should("have.class", "rah-static--height-zero");
+    cy.get("#test-3").children().should("have.css", "display", "none");
+    cy.get("#test-3-width").invoke("text").then(Number).should("be.greaterThan", 0);
+  });
+
+  it("Opens when ResizeObserver is used and empty content is filled", () => {
+    // Content is empty at the start
+    cy.get("#test-4").should("have.class", "rah-static--height-zero");
+
+    cy.get("#test-4-toggle").click();
+    cy.get("#test-4").should("have.css", "height", "40px");
+
+    cy.get("#test-4-toggle").click();
+    cy.get("#test-4").should("have.class", "rah-static--height-zero");
+
+    cy.get("#test-4-toggle").click();
+    cy.get("#test-4").should("have.css", "height", "40px");
+  });
+
   it("Respects overflow passed through styles", () => {
     cy.get("#test-2").should("have.css", "overflow", "auto");
   });
@@ -149,7 +214,6 @@ describe("React AnimateHeight", () => {
 
     cy.window().then(async (win) => {
       const element = win.document.querySelector("#test-2");
-      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
       win.document.querySelector("#test-2-auto").click();
       await wait(100);
@@ -190,13 +254,16 @@ describe("React AnimateHeight", () => {
     cy.window().then(async (win) => {
       const click = async (id) => {
         win.document.querySelector(id).click();
-        await new Promise((resolve) => setTimeout(resolve, 50));
+        await wait(50);
       };
 
       await click("#test-2-auto");
       await click("#test-2-toggle-activity");
       await click("#test-2-toggle-activity");
     });
+
+    const openHeight = Cypress.sinon.match((height) => height > 0);
+    cy.get("@warn").should("be.calledWith", "Test 2 ended", openHeight);
 
     cy.get("#test-2").should(($element) => {
       expect($element).to.have.class("rah-static--height-auto");

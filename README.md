@@ -5,7 +5,7 @@
 
 No dependencies React component for animating height using CSS transitions.
 Slide an element up and down or animate it to any specific height.
-Content's opacity can be optionally animated as well (check `animateOpacity` prop bellow).
+Content's opacity can be optionally animated as well (check `animateOpacity` prop below).
 
 CSS classes are applied in specific animation states, check `animationStateClasses` prop.
 
@@ -36,7 +36,7 @@ npm install
 npm start
 ```
 
-Then open [`http://127.0.0.1:8000/`](http://127.0.0.1:8000/) in your browser of choice browser.
+Then open [`http://127.0.0.1:8000/`](http://127.0.0.1:8000/) in your browser of choice.
 
 Or play with this [sandbox](https://codesandbox.io/s/react-animate-height-v3-basic-example-ix6c5v).
 
@@ -87,6 +87,8 @@ const Example = () => {
   When changed, element height will be animated to that height.<br/>
   To slide up use <code>0</code>, for slide down use <code>'auto'</code>
 
+  Negative values and `'0%'` are treated as `0`. For percentages to work, parent element needs to have a height set.
+
 - **duration**: integer, default: `500`
 
   Duration of the animation in milliseconds
@@ -109,7 +111,7 @@ const Example = () => {
 
   **Please note that you shouldn't apply properties that are messing with the layout (like `display`, `height`...), as these might break height calculations**
 
-- **ref**: `React.MutableRefObject<HTMLDivElement | null>`
+- **ref**: `React.RefObject<HTMLDivElement | null>`
 
   Reference to the main div element.
 
@@ -119,7 +121,7 @@ const Example = () => {
     <AnimateHeight ref={wrapperDiv}>
   ```
 
-- **contentRef**: `React.MutableRefObject<HTMLDivElement | null>`
+- **contentRef**: `React.RefObject<HTMLDivElement | null>`
 
   Reference to the content div element.
 
@@ -143,7 +145,7 @@ const Example = () => {
 
 - **animationStateClasses**: object
 
-  Partial object containing CSS class names for animation states. It is going be to merged with the default values:
+  Partial object containing CSS class names for animation states. It is going to be merged with the default values:
 
   ```
   {
@@ -160,27 +162,24 @@ const Example = () => {
   }
   ```
 
-  Please note that this one will be merged with the default object and cached when component is created,
-  so changing it afterwards will have no effect.
-
-  If you animate between a percentage and a fixed pixel height, `animatingUp` and `animatingDown` won't be added, because the two values can't be compared. Animating to or from `0` works.
-
 - **onHeightAnimationStart**: function
 
   Callback which will be called when animation starts.
 
-  This first argument passed to this callback is `newHeight`, the pixel or percentage value of the height at which the animation will end.
+  The first argument passed to this callback is `newHeight`, the pixel or percentage value of the height at which the animation will end. When animating to `'auto'`, it is the content height in pixels.
 
 - **onHeightAnimationEnd**: function
 
   Callback which will be called when animation ends.
 
-  This first argument passed to this callback is `newHeight`, the pixel or percentage value of the height at which the animation ended.
+  The first argument passed to this callback is `newHeight`, the pixel or percentage value of the height at which the animation ended. When animating to `'auto'`, it is the content height in pixels.
+
+  It won't be called if height is changed again before the animation ends.
 
 - **applyInlineTransitions**: boolean, default: `true`
 
   If this flag is set to `false` only CSS classes will be applied to the element and inline
-  transition styles will not be present.
+  height transition will not be present. Opacity transition is still added if you use `animateOpacity`.
 
 - **animateOpacity**: boolean, default: `false`
 
@@ -198,7 +197,7 @@ Additional props will be passed to the wrapper div, to make adding attrs like `a
 
 ## Accessibility
 
-Library will hide the content using `display: hidden` when height props is 0. It will also apply `aria-hidden="true"` in the same case, but you can override it by passing `aria-hidden` prop yourself.
+Library will hide the content using `display: none` when height prop is 0. It will also apply `aria-hidden="true"` in the same case, but you can override it by passing `aria-hidden` prop yourself.
 
 When using a button to toggle height, make sure you add `aria-expanded` and `aria-controls` to make everything accessible. Here's an example:
 
@@ -212,7 +211,7 @@ When using a button to toggle height, make sure you add `aria-expanded` and `ari
   Toggle
 </button>
 
-<AnimateHeight id="example-panel">
+<AnimateHeight id="example-panel" height={height}>
   Content
 </AnimateHeight>
 ```
@@ -228,7 +227,7 @@ It is not built in, but you can use `AnimateHeight` and [ResizeObserver](https:/
 - [Source code](./docs/auto-height.tsx)
 - [Demo](https://muffinman.io/react-animate-height/#demo-3)
 
-If you are using `ResizeObserver` to animate height, make sure to pass `disableDisplayNone`.
+If you are using `ResizeObserver` to animate height, make sure to pass `disableDisplayNone`. Hidden content has no size, so without it the component could stay closed.
 
 ## Gotchas
 
@@ -238,7 +237,7 @@ While it is animating, component has `overflow: hidden`. When the animation is f
 
 ### Bounded flexboxes
 
-If `AnimateHeight` is a flex child and it's parent has a fixed height, animation won't work.
+If `AnimateHeight` is a flex child and its parent has a fixed height, animation won't work.
 To fix this, you just need to add the following CSS rule to the `AnimateHeight` instance.
 
 ```css
@@ -255,4 +254,4 @@ Check the [issue #89](https://github.com/Stanko/react-animate-height/issues/89) 
 
 ## License
 
-[MIT](https://github.com/Stanko/react-animate-height/blob/master/LICENSE)
+[MIT](LICENSE.md)

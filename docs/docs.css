@@ -1,5 +1,6 @@
 body {
   background: #fdfdfd;
+  padding-bottom: 20rem;
 }
 
 a,
@@ -62,8 +63,12 @@ h4 {
 }
 
 .demo-content {
-  padding: 20px 20px 0;
+  padding: 20px 20px 20px;
   background: #fff;
+}
+
+.demo-content p:last-child {
+  margin: 0;
 }
 
 .demo {
