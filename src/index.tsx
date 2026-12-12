@@ -180,7 +180,7 @@ const AnimateHeight = React.forwardRef<HTMLDivElement, AnimateHeightProps>(
     const [overflow, setOverflow] = useState<Overflow>(initOverflow);
     const [useTransitions, setUseTransitions] = useState<boolean>(false);
     const [animationStateClassNames, setAnimationStateClassNames] = useState<string>(
-      getStaticStateClasses(stateClasses.current, height),
+      getStaticStateClasses(stateClasses.current, initHeight),
     );
 
     // ------------------ Did mount
@@ -365,7 +365,7 @@ const AnimateHeight = React.forwardRef<HTMLDivElement, AnimateHeightProps>(
 
     // Check if user passed aria-hidden prop
     const hasAriaHiddenProp = typeof divProps["aria-hidden"] !== "undefined";
-    const ariaHidden = hasAriaHiddenProp ? divProps["aria-hidden"] : height === 0;
+    const ariaHidden = hasAriaHiddenProp ? divProps["aria-hidden"] : initHeight === 0;
 
     return (
       <div
