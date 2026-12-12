@@ -1,63 +1,85 @@
 <!doctype html>
-<html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport"
-    content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+    <title>React Animate Height</title>
 
-  <title>React Animate Height</title>
+    <meta
+      name="description"
+      content="Lightweight React component for animating an element's height, even to auto. No dependencies."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="React Animate Height" />
+    <meta
+      property="og:description"
+      content="Lightweight React component for animating an element's height, even to auto. No dependencies."
+    />
+    <meta property="og:url" content="https://muffinman.io/react-animate-height/" />
 
-  <link rel="stylesheet" href="/react-animate-height/docs.css">
+    <link rel="stylesheet" href="/react-animate-height/docs.css" />
 
-  <!-- Icons -->
-  <link href="https://muffinman.io/favicon/red/icon-32.ico" rel="icon" sizes="any" />
-  <link href="https://muffinman.io/favicon/red/icon.svg" rel="icon" type="image/svg+xml" />
-  <link href="https://muffinman.io/favicon/red/icon-180.png" rel="apple-touch-icon" />
-  <link href="https://muffinman.io/favicon/red/manifest.webmanifest" rel="manifest" />
-</head>
+    <!-- Icons -->
+    <link href="https://muffinman.io/favicon/red/icon-32.ico" rel="icon" sizes="any" />
+    <link href="https://muffinman.io/favicon/red/icon.svg" rel="icon" type="image/svg+xml" />
+    <link href="https://muffinman.io/favicon/red/icon-180.png" rel="apple-touch-icon" />
+    <link href="https://muffinman.io/favicon/red/manifest.webmanifest" rel="manifest" />
+  </head>
 
-<body>
-  <div class='header'>
-    <div class='content'>
-      <a href='https://muffinman.io'>My blog</a>
-      <a href='https://github.com/Stanko/react-animate-height'>GitHub</a>
-      <a href='https://www.npmjs.com/package/react-animate-height'>npm</a>
+  <body>
+    <div class="header">
+      <div class="content">
+        <a href="https://muffinman.io">My blog</a>
+        <a href="https://github.com/Stanko/react-animate-height">GitHub</a>
+        <a href="https://www.npmjs.com/package/react-animate-height">npm</a>
+      </div>
     </div>
-  </div>
 
-  <div class="content">
-    <h1>React Animate Height</h1>
+    <div class="content">
+      <h1>React Animate Height</h1>
 
-    <p>
-      Lightweight React component for animating height using CSS transitions.
-      Slide up/down the element, and to any specific height.
-      Check the <a href="#demo">demo below</a>.
-    </p>
-    <p>CSS classes are applied in specific animation states, check <code>animationStateClasses</code> prop.</p>
-    <p>
-      Detailed documentation is available on
-      <a href='https://github.com/Stanko/react-animate-height'>GitHub</a>.
-    </p>
+      <p>
+        Animate an element's height, even to <code>auto</code>. Lightweight React component that
+        uses CSS transitions, has no dependencies and respects reduced motion.
+      </p>
+      <pre>npm install <span class="code-value">react-animate-height</span></pre>
+      <p>
+        Detailed documentation is available on
+        <a href="https://github.com/Stanko/react-animate-height">GitHub</a>.
+      </p>
 
-    <h2>Usage</h2>
-    <p>Import the component, and use it to wrap content whose height you want to animate.</p>
-    <pre>
-import AnimateHeight from 'react-animate-height';
+      <h2 id="usage">Usage</h2>
+      <p>Wrap your content and change the <code>height</code> to open and close it.</p>
+      <pre>
+<span class="code-keyword">import</span> { useState } <span class="code-keyword">from</span> <span class="code-value">"react"</span>;
+<span class="code-keyword">import</span> AnimateHeight <span class="code-keyword">from</span> <span class="code-value">"react-animate-height"</span>;
 
-&lt;AnimateHeight
-  duration={ 500 }
-  height={ 'auto' }
-&gt;
-  &lt;h1&gt;Your content goes here&lt;/h1&gt;
-  &lt;p&gt;Put as many React or HTML components here.&lt;/p&gt;
-&lt;/AnimateHeight&gt;
-</pre>
+<span class="code-keyword">const</span> Example = () =&gt; {
+  <span class="code-keyword">const</span> [isOpen, setIsOpen] = useState(<span class="code-value">false</span>);
 
-  </div>
-  <div id="demo" class="content"></div>
+  <span class="code-keyword">return</span> (
+    &lt;&gt;
+      &lt;<span class="code-tag">button</span>
+        <span class="code-attribute">aria-expanded</span>={isOpen}
+        <span class="code-attribute">aria-controls</span>=<span class="code-value">"example"</span>
+        <span class="code-attribute">onClick</span>={() =&gt; setIsOpen(!isOpen)}
+      &gt;
+        Toggle
+      &lt;/<span class="code-tag">button</span>&gt;
 
-  <script src="/react-animate-height/docs.js"></script>
-</body>
+      &lt;<span class="code-tag">AnimateHeight</span>
+        <span class="code-attribute">id</span>=<span class="code-value">"example"</span>
+        <span class="code-attribute">height</span>={isOpen ? <span class="code-value">"auto"</span> : <span class="code-value">0</span>}
+      &gt;
+        Your content goes here.
+      &lt;/<span class="code-tag">AnimateHeight</span>&gt;
+    &lt;/&gt;
+  );
+};</pre>
+    </div>
+    <div id="demo" class="content"></div>
 
+    <script src="/react-animate-height/docs.js"></script>
+  </body>
 </html>

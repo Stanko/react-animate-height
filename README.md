@@ -225,7 +225,7 @@ Component checks for `prefers-reduced-motion` on start and disables animations i
 It is not built in, but you can use `AnimateHeight` and [ResizeObserver](https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver) to automatically animate height on content change. I created a small example for you here:
 
 - [Source code](./docs/auto-height.tsx)
-- [Demo](https://muffinman.io/react-animate-height/#demo-auto-height)
+- [Demo](https://muffinman.io/react-animate-height/#auto-height)
 
 If you are using `ResizeObserver` to animate height, make sure to pass `disableDisplayNone`. Hidden content has no size, so without it the component could stay closed.
 
