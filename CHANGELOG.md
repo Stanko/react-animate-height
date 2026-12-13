@@ -2,7 +2,7 @@
 
 ### v3.3.0
 
-12.12.2026.
+13.12.2026.
 
 **Fixed**
 
@@ -20,6 +20,7 @@
 - Simplified the code, all props and classes are the same
 - Closing while opening reacts right away, without a short delay
 - Changing `animationStateClasses` after the component is created now works
+- Server-rendered closed content now has `visibility: hidden`, HTML snapshots might change in tests
 - `contentRef` type is now `RefObject`, because `MutableRefObject` is deprecated
 
 **Added**
