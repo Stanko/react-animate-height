@@ -43,7 +43,8 @@ const Example = () => {
   const [height1, setHeight1] = useState<Height>(0);
   const [useCallbacks, setUseCallbacks] = useState<boolean>(false);
 
-  const options: Height[] = [0, 100, 2000, "50%", "auto"];
+  // JavaScript uses exponents for very small numbers, so the last one is "1e-7%"
+  const options: Height[] = [0, 100, 2000, "50%", "auto", `${0.0000001}%`];
 
   return (
     <div style={{ height: "500px" }}>
@@ -183,6 +184,25 @@ const ResizeObserverExample = () => {
   );
 };
 
+const LateContentExample = () => {
+  const [height, setHeight] = useState<Height>(0);
+  const [isLoaded, setIsLoaded] = useState<boolean>(false);
+
+  return (
+    <div>
+      <button id="test-5-load" onClick={() => setIsLoaded(true)}>
+        Load content
+      </button>
+      <button id="test-5-toggle" onClick={() => setHeight(height === 0 ? "auto" : 0)}>
+        Toggle
+      </button>
+      <AnimateHeight id="test-5" height={height}>
+        {isLoaded ? <button id="test-5-content">Content</button> : null}
+      </AnimateHeight>
+    </div>
+  );
+};
+
 const container = document.getElementById("demo") as Element;
 const root = createRoot(container);
 
@@ -192,5 +212,6 @@ root.render(
     <InterruptionsExample />
     <MeasureOnMountExample />
     <ResizeObserverExample />
+    <LateContentExample />
   </StrictMode>,
 );

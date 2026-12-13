@@ -204,6 +204,38 @@ describe("React AnimateHeight", () => {
     cy.get("#test-4").should("have.css", "height", "40px");
   });
 
+  it("Prevents focusing content added while collapsed", () => {
+    const expectFocusable = (isFocusable) => {
+      cy.get("#test-5-content").should(($element) => {
+        const element = $element[0];
+        element.focus();
+        expect(element.ownerDocument.activeElement === element).to.equal(isFocusable);
+        element.blur();
+      });
+    };
+
+    cy.get("#test-5-load").click();
+    expectFocusable(false);
+
+    cy.get("#test-5-toggle").click();
+    cy.get("#test-5").should("have.class", "rah-static--height-auto");
+    expectFocusable(true);
+
+    cy.get("#test-5-toggle").click();
+    cy.get("#test-5").should("have.class", "rah-static--height-zero");
+    expectFocusable(false);
+  });
+
+  it("Handles percentages written with an exponent", () => {
+    animateTo("auto");
+    waitForAnimationEnd();
+
+    animateTo("1e-7%");
+    expectClasses("rah-static", "rah-static--height-specific");
+    cy.get("#test-1").should("have.css", "height", "0px");
+    cy.get("#test-1").should("have.css", "overflow", "hidden");
+  });
+
   it("Respects overflow passed through styles", () => {
     cy.get("#test-2").should("have.css", "overflow", "auto");
   });

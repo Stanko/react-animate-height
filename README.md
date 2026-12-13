@@ -87,7 +87,7 @@ const Example = () => {
   When changed, element height will be animated to that height.<br/>
   To slide up use <code>0</code>, for slide down use <code>'auto'</code>
 
-  Negative values and `'0%'` are treated as `0`. For percentages to work, parent element needs to have a height set.
+  Negative values and `'0%'` are treated as `0`. For percentages to work, parent element needs to have a height set. Without it, up and down classes might be wrong as well.
 
 - **duration**: integer, default: `500`
 

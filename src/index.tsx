@@ -40,7 +40,7 @@ export interface AnimateHeightProps extends React.HTMLAttributes<HTMLDivElement>
 
 // With correctly typed props, everything that is not fixed is "auto"
 function isFixedHeight(height: Height) {
-  return typeof height === "number" || /^[\d.]+%$/.test(height);
+  return typeof height === "number" || /%$/.test(height);
 }
 
 // Returns the height in pixels, so different types of heights can be compared
@@ -110,12 +110,13 @@ const AnimateHeight = React.forwardRef<HTMLDivElement, AnimateHeightProps>(
     const [isAnimating, setIsAnimating] = useState(false);
     const [direction, setDirection] = useState(0);
 
-    // Collapsed content is hidden after mount, to allow children to measure themselves first
-    // Empty content is not hidden, otherwise ResizeObserver can't notice when it is filled
-    const [canHideContent, setCanHideContent] = useState(height !== 0);
+    // Collapsed content gets "display: none" after mount, to allow children to measure themselves first
+    // Empty content doesn't get it, otherwise ResizeObserver can't notice when it is filled
+    // In both cases "visibility: hidden" is used instead, to prevent tabbing into it
+    const [canUseDisplayNone, setCanUseDisplayNone] = useState(height !== 0);
 
     useEffect(() => {
-      setCanHideContent(!!contentElementRef.current?.hasChildNodes());
+      setCanUseDisplayNone(!!contentElementRef.current?.hasChildNodes?.());
     }, []);
 
     // ------------------ Display none update
@@ -123,7 +124,7 @@ const AnimateHeight = React.forwardRef<HTMLDivElement, AnimateHeightProps>(
       // Prop can be changed while animating, so the latest value is stored for timeouts to read it
       disableDisplayNoneRef.current = disableDisplayNone;
 
-      if (disableDisplayNone && contentElementRef.current) {
+      if (disableDisplayNone && contentElementRef.current?.style) {
         // Might be set directly on the element when animation ends
         contentElementRef.current.style.display = "";
       }
@@ -168,7 +169,7 @@ const AnimateHeight = React.forwardRef<HTMLDivElement, AnimateHeightProps>(
         const hasContent = contentElement.hasChildNodes();
 
         completeAnimation.current = undefined;
-        setCanHideContent(hasContent);
+        setCanUseDisplayNone(hasContent);
         setCurrentHeight(isFixed ? height : "auto");
         setIsAnimating(false);
 
@@ -259,8 +260,12 @@ const AnimateHeight = React.forwardRef<HTMLDivElement, AnimateHeightProps>(
 
     // Hide content if height is 0 (to prevent tabbing into it)
     // If it is animating, content will be hidden when animation ends
-    if (currentHeight === 0 && !isAnimating && canHideContent && !disableDisplayNone) {
-      contentStyle.display = "none";
+    if (currentHeight === 0 && !isAnimating && !disableDisplayNone) {
+      if (canUseDisplayNone) {
+        contentStyle.display = "none";
+      } else {
+        contentStyle.visibility = "hidden";
+      }
     }
 
     if (animateOpacity) {

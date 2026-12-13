@@ -7,10 +7,11 @@
 **Fixed**
 
 - Text-only content is now hidden when height is zero
+- Content added while height is zero can't be focused anymore
 - Closing while opening no longer jumps to full height when `style.transition` is passed
 - Fixed `style.overflow` getting overridden on the first render when height was `auto`
 - Animation no longer gets stuck when interrupted by React's `<Activity>` and `onHeightAnimationEnd` is still called
-- Up and down classes are now always correct, for any combination of pixels, percentages and `auto`, and when one animation interrupts another
+- Up and down classes are now correct when mixing pixels, percentages and `auto`, and when one animation interrupts another (for percentages, parent needs to have a height set)
 - Percentage heights now get the "specific" state classes
 - Fixed handling of negative percentage heights
 

@@ -14,9 +14,9 @@ const AnimateHeightCJS = require("react-animate-height").default;
 const render = (props, Component = AnimateHeight) =>
   renderToString(createElement(Component, props, "Hello World"));
 
-// Content is hidden after mount, so there is no "display: none" here
+// "display: none" is applied after mount, until then content is hidden using visibility
 const COLLAPSED =
-  '<div aria-hidden="true" class="rah-static rah-static--height-zero " style="height:0;overflow:hidden"><div>Hello World</div></div>';
+  '<div aria-hidden="true" class="rah-static rah-static--height-zero " style="height:0;overflow:hidden"><div style="visibility:hidden">Hello World</div></div>';
 
 test("height 0 is collapsed", () => {
   assert.equal(render({ height: 0 }), COLLAPSED);
